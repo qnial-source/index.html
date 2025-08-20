@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bird Song Flashcards</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --primary-light: #C8E6C9;
+            --secondary: #2c3e50;
+            --accent: #FF9800;
+            --light: #f5f5f5;
+            --dark: #333;
+            --gray: #78909C;
+            --white: #ffffff;
+            --card-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 10px;
+            color: white;
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .shuffle-header-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .shuffle-header-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .species-selector-container {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            height: fit-content;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .species-selector-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        #species-search {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 25px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        #species-search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .toggle-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .toggle-buttons button {
+            flex: 1;
+        }
+
+        .species-container {
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .species-group {
+            margin-bottom: 15px;
+        }
+
+        .species-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background-color: var(--primary-light);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .species-group-header:hover {
+            background-color: #AED581;
+        }
+
+        .species-group-header h3 {
+            font-size: 1rem;
+            color: var(--secondary);
+            margin: 0;
+        }
+
+        .species-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+            margin-left: 5px;
+            padding: 5px;
+            max-height: 300px;
+            overflow-y: hidden;
+            transition: var(--transition);
+        }
+
+        .species-group.collapsed .species-checkboxes {
+            max-height: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .species-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .species-checkbox:hover {
+            background-color: #ECEFF1;
+        }
+
+        .species-checkbox input {
+            margin-right: 8px;
+        }
+
+        .species-checkbox label {
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .flashcard-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .progress-container {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 8px;
+            background-color: #E0E0E0;
+            border-radius: 4px;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .flashcard-container {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .audio-container {
+            margin: 20px 0;
+            position: relative;
+        }
+
+        audio {
+            width: 100%;
+            border-radius: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .answer {
+            font-weight: bold;
+            font-size: 1.8rem;
+            margin: 15px 0;
+            min-height: 40px;
+            color: var(--secondary);
+            transition: var(--transition);
+        }
+
+        .revealed {
+            color: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .recording-info {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--gray);
+            text-align: left;
+            background-color: #f9f9f9;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .recording-info a {
+            color: var(--primary-dark);
+            text-decoration: none;
+        }
+
+        .recording-info a:hover {
+            text-decoration: underline;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: #BDBDBD;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary-btn {
+            background-color: var(--secondary);
+        }
+
+        .secondary-btn:hover {
+            background-color: #1c2833;
+        }
+
+        .accent-btn {
+            background-color: var(--accent);
+        }
+
+        .accent-btn:hover {
+            background-color: #F57C00;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #BDBDBD;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9E9E9E;
+        }
+
+        .no-species {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+        }
+
+        .group-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .group-btn {
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            background-color: transparent;
+            color: var(--secondary);
+        }
+
+        .group-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Bird Song Flashcards</h1>
+        <p class="subtitle">Test your knowledge of bird vocalizations</p>
+        <button id="shuffle-header-btn" class="shuffle-header-btn">
+            <i class="fas fa-random"></i> Shuffle
+        </button>
+    </header>
+
+    <div class="main-container">
+        <div class="species-selector-container">
+            <div class="species-selector-header">
+                <h2>Select Species</h2>
+                <button id="toggle-view-btn" class="secondary-btn">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="species-search" placeholder="Search species...">
+            </div>
+            
+            <div class="toggle-buttons">
+                <button id="select-all-btn" class="secondary-btn">
+                    <i class="fas fa-check-double"></i> Select All
+                </button>
+                <button id="deselect-all-btn" class="secondary-btn">
+                    <i class="fas fa-times"></i> Deselect All
+                </button>
+            </div>
+            
+            <div id="species-container" class="species-container"></div>
+        </div>
+        
+        <div class="flashcard-section">
+            <div class="progress-container">
+                <div class="progress">
+                    <span id="current-card">1</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span id="total-cards">0</span>
+                </div>
+            </div>
+            
+            <div class="flashcard-container">
+                <div>
+                    <div class="audio-container">
+                        <audio id="bird-audio" controls></audio>
+                    </div>
+                    <div id="answer" class="answer"></div>
+                    <div id="recording-info" class="recording-info"></div>
+                </div>
+                <div>
+                    <button id="reveal-btn">
+                        <i class="fas fa-eye"></i> Reveal Bird
+                    </button>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="prev-btn" disabled>
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button id="next-btn">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Bird data with recordist information (complete dataset)
+        const birdData = [
+            // Botaurus genus
+            { name: "American Bittern", recordings: [
+                {id: "1013532", recordist: "Paul Marvin"}, 
+                {id: "601776", recordist: "Peter Ward and Ken Hall"}, 
+                {id: "172859", recordist: "Paul Marvin"}
+            ], group: "Botaurus" },
+            
+            { name: "Least Bittern", recordings: [
+                {id: "975792", recordist: "Paul Lenrumé"}
+            ], group: "Botaurus" },
+            
+            // Ixobrychus genus
+            { name: "Least Bittern", recordings: [
+                {id: "975792", recordist: "Paul Lenrumé"}
+            ], group: "Ixobrychus" },
+            
+            // Agelaius genus
+            { name: "Red-winged Blackbird", recordings: [
+                {id: "1014476", recordist: "Stanislas Wroza"}, 
+                {id: "1013361", recordist: "Stanislas Wroza"}, 
+                {id: "1013047", recordist: "Stanislas Wroza"}, 
+                {id: "1006769", recordist: "Rory Nefdt"}
+            ], group: "Agelaius" },
+            
+            // Euphagus genus
+            { name: "Rusty Blackbird", recordings: [
+                {id: "468246", recordist: "Paul Driver"}, 
+                {id: "444169", recordist: "David Vander Pluym"}, 
+                {id: "682348", recordist: "Mike Schanbacher"}
+            ], group: "Euphagus" },
+            
+            // Sialia genus
+            { name: "Eastern Bluebird", recordings: [
+                {id: "545799", recordist: "Thomas Magarian"}, 
+                {id: "1014696", recordist: "Stanislas Wroza"}, 
+                {id: "570566", recordist: "Russ Wigh"}
+            ], group: "Sialia" },
+            
+            // Dolichonyx genus
+            { name: "Bobolink", recordings: [
+                {id: "1014902", recordist: "Stanislas Wroza"}, 
+                {id: "1014893", recordist: "Stanislas Wroza"}, 
+                {id: "1014889", recordist: "Stanislas Wroza"}
+            ], group: "Dolichonyx" },
+            
+            // Colinus genus
+            { name: "Northern Bobwhite", recordings: [
+                {id: "919215", recordist: "FREDERIC Lionel"}, 
+                {id: "714443", recordist: "Bruce Lagerquist"}
+            ], group: "Colinus" },
+            
+            // Branta genus
+            { name: "Brant", recordings: [
+                {id: "805457", recordist: "Alex Lin-Moore"}
+            ], group: "Branta" },
+            
+            // Bucephala genus
+            { name: "Bufflehead", recordings: [
+                {id: "710475", recordist: "Richard E. Webster"}
+            ], group: "Bucephala" },
+            
+            // Passerina genus
+            { name: "Indigo Bunting", recordings: [
+                {id: "1014377", recordist: "Stanislas Wroza"}, 
+                {id: "1012606", recordist: "Stanislas Wroza"}, 
+                {id: "1012528", recordist: "Stanislas Wroza"}, 
+                {id: "805355", recordist: "Jeff Stewart"}
+            ], group: "Passerina" },
+            
+            // Plectrophenax genus
+            { name: "Snow Bunting", recordings: [
+                {id: "992943", recordist: "Johan Södercrantz"}, 
+                {id: "604639", recordist: "Christopher McPherson"}, 
+                {id: "487586", recordist: "Stanislas Wroza"}
+            ], group: "Plectrophenax" },
+            
+            // Aythya genus
+            { name: "Canvasback", recordings: [
+                {id: "169326", recordist: "Paul Driver"}
+            ], group: "Aythya" },
+            { name: "Redhead", recordings: [
+                {id: "1012783", recordist: "Stanislas Wroza"}, 
+                {id: "1012787", recordist: "Stanislas Wroza"}
+            ], group: "Aythya" },
+            { name: "Greater Scaup", recordings: [
+                {id: "322882", recordist: "Peter Boesman"}
+            ], group: "Aythya" },
+            { name: "Lesser Scaup", recordings: [
+                {id: "709366", recordist: "William Whitehead"}
+            ], group: "Aythya" },
+            
+            // Cardinalis genus
+            { name: "Northern Cardinal", recordings: [
+                {id: "282992", recordist: "Daniel Parker"}, 
+                {id: "1012494", recordist: "Stanislas Wroza"}, 
+                {id: "1012142", recordist: "Rory Nefdt"}
+            ], group: "Cardinalis" },
+            
+            // Dumetella genus
+            { name: "Gray Catbird", recordings: [
+                {id: "1013400", recordist: "Stanislas Wroza"}, 
+                {id: "1013399", recordist: "Stanislas Wroza"}, 
+                {id: "1012942", recordist: "Stanislas Wroza"}
+            ], group: "Dumetella" },
+            
+            // Icteria genus
+            { name: "Yellow-breasted Chat", recordings: [
+                {id: "1006790", recordist: "Paul Marvin"}, 
+                {id: "702542", recordist: "Isain Contreras Rodríguez"}
+            ], group: "Icteria" },
+            
+            // Poecile genus
+            { name: "Black-capped Chickadee", recordings: [
+                {id: "544967", recordist: "Thomas Magarian"}, 
+                {id: "544963", recordist: "Thomas Magarian"}, 
+                {id: "460788", recordist: "Meena Haribal"}
+            ], group: "Poecile" },
+            
+            // Fulica genus
+            { name: "American Coot", recordings: [
+                {id: "1014479", recordist: "Stanislas Wroza"}, 
+                {id: "936989", recordist: "Richard E. Webster"}
+            ], group: "Fulica" },
+            
+            // Phalacrocorax genus
+            { name: "Double-crested Cormorant", recordings: [
+                {id: "145781", recordist: "Paul Marvin"}
+            ], group: "Phalacrocorax" },
+            { name: "Great Cormorant", recordings: [
+                {id: "981347", recordist: "Pieter Houtekamer"}
+            ], group: "Phalacrocorax" },
+            
+            // Molothrus genus
+            { name: "Brown-headed Cowbird", recordings: [
+                {id: "999447", recordist: "Scott Crabtree"}, 
+                {id: "999243", recordist: "Ed Pandolfino"}, 
+                {id: "299357", recordist: "Paul Marvin"}
+            ], group: "Molothrus" },
+            
+            // Certhia genus
+            { name: "Brown Creeper", recordings: [
+                {id: "1014689", recordist: "Stanislas Wroza"}, 
+                {id: "919551", recordist: "Ray Cooke"}
+            ], group: "Certhia" },
+            
+            // Corvus genus
+            { name: "American Crow", recordings: [
+                {id: "543337", recordist: "Thomas Magarian"}
+            ], group: "Corvus" },
+            { name: "Fish Crow", recordings: [
+                {id: "265670", recordist: "Aidan Place"}
+            ], group: "Corvus" },
+            
+            // Coccyzus genus
+            { name: "Black-billed Cuckoo", recordings: [
+                {id: "690971", recordist: "Christopher McPherson"}, 
+                {id: "810242", recordist: "Jeff Stewart"}
+            ], group: "Coccyzus" },
+            { name: "Yellow-billed Cuckoo", recordings: [
+                {id: "819386", recordist: "Sue Riffe"}
+            ], group: "Coccyzus" },
+            
+            // Spiza genus
+            { name: "Dickcissel", recordings: [
+                {id: "1007619", recordist: "David A. Brinkman"}, 
+                {id: "936318", recordist: "Richard E. Webster"}, 
+                {id: "838723", recordist: "Francisco contreras"}
+            ], group: "Spiza" },
+            
+            // Zenaida genus
+            { name: "Mourning Dove", recordings: [
+                {id: "621377", recordist: "Richard E. Webster"}
+            ], group: "Zenaida" },
+            
+            // Limnodromus genus
+            { name: "Long-billed Dowitcher", recordings: [
+                {id: "903088", recordist: "Daniel Parker"}, 
+                {id: "754791", recordist: "Paul Marvin"}, 
+                {id: "406406", recordist: "Patrik Åberg †"}
+            ], group: "Limnodromus" },
+            { name: "Short-billed Dowitcher", recordings: [
+                {id: "1013205", recordist: "Stanislas Wroza"}, 
+                {id: "1013204", recordist: "Stanislas Wroza"}, 
+                {id: "872703", recordist: "CWS Yukon"}, 
+                {id: "191536", recordist: "Phoenix Birder"}
+            ], group: "Limnodromus" },
+            
+            // Anas genus
+            { name: "American Black Duck", recordings: [
+                {id: "1013356", recordist: "Stanislas Wroza"}, 
+                {id: "1013354", recordist: "Stanislas Wroza"}, 
+                {id: "1013218", recordist: "Stanislas Wroza"}
+            ], group: "Anas" },
+            { name: "Mallard", recordings: [
+                {id: "999260", recordist: "Ding Li Yong"}, 
+                {id: "982820", recordist: "Mark Plummer"}
+            ], group: "Anas" },
+            { name: "Northern Pintail", recordings: [
+                {id: "996805", recordist: "David Darrell-Lambert"}, 
+                {id: "276915", recordist: "Frank Lambert"}
+            ], group: "Anas" },
+            { name: "Blue-winged Teal", recordings: [
+                {id: "501464", recordist: "Fernando Castro"}, 
+                {id: "173315", recordist: "Paul Marvin"}
+            ], group: "Anas" },
+            { name: "Green-winged Teal", recordings: [
+                {id: "757764", recordist: "Paul Marvin"}, 
+                {id: "611979", recordist: "Richard E. Webster"}
+            ], group: "Anas" },
+            { name: "American Wigeon", recordings: [
+                {id: "857365", recordist: "Scott Crabtree"}
+            ], group: "Anas" },
+            { name: "Gadwall", recordings: [
+                {id: "608836", recordist: "Whitney Neufeld-Kaiser"}
+            ], group: "Anas" },
+            { name: "Northern Shoveler", recordings: [
+                {id: "702315", recordist: "Nelson Conceição"}
+            ], group: "Anas" },
+            
+            // Histrionicus genus
+            { name: "Harlequin Duck", recordings: [
+                {id: "351801", recordist: "Bruce Lagerquist"}, 
+                {id: "138276", recordist: "Fernand Deroussen"}
+            ], group: "Histrionicus" },
+            
+            // Clangula genus
+            { name: "Long-tailed Duck", recordings: [
+                {id: "1013508", recordist: "Stanislas Wroza"}, 
+                {id: "898214", recordist: "Ulf Larsson"}
+            ], group: "Clangula" },
+            
+            // Aythya genus (already defined above)
+            { name: "Ring-necked Duck", recordings: [
+                {id: "1013388", recordist: "Stanislas Wroza"}, 
+                {id: "626707", recordist: "William Whitehead"}
+            ], group: "Aythya" },
+            
+            // Oxyura genus
+            { name: "Ruddy Duck", recordings: [
+                {id: "169402", recordist: "Micah Riegner"}, 
+                {id: "656423", recordist: "Bruce Lagerquist"}, 
+                {id: "665163", recordist: "Paul Marvin"}
+            ], group: "Oxyura" },
+            
+            // Aix genus
+            { name: "Wood Duck", recordings: [
+                {id: "679723", recordist: "Aziza Cooper"}, 
+                {id: "509715", recordist: "Sunny Tseng"}, 
+                {id: "332246", recordist: "Jim Berry"}
+            ], group: "Aix" },
+            
+            // Calidris genus
+            { name: "Dunlin", recordings: [
+                {id: "845733", recordist: "Jacobo Ramil Millarengo"}, 
+                {id: "838163", recordist: "Ray Tsu 诸仁"}, 
+                {id: "494501", recordist: "Stanislas Wroza"}
+            ], group: "Calidris" },
+            { name: "Least Sandpiper", recordings: [
+                {id: "1013191", recordist: "Stanislas Wroza"}
+            ], group: "Calidris" },
+            { name: "White-rumped Sandpiper", recordings: [
+                {id: "711562", recordist: "ignacio escobar"}
+            ], group: "Calidris" },
+            { name: "Baird's Sandpiper", recordings: [
+                {id: "921005", recordist: "Alvaro Rivera Rojas"}
+            ], group: "Calidris" },
+            { name: "Buff-breasted Sandpiper", recordings: [
+                {id: "997531", recordist: "Stanislas Wroza"}, 
+                {id: "747616", recordist: "Paul Kelly"}
+            ], group: "Calidris" },
+            { name: "Red Knot", recordings: [
+                {id: "1006207", recordist: "Will Scott"}, 
+                {id: "935218", recordist: "Stanislas Wroza"}, 
+                {id: "830293", recordist: "Sławomir Karpicki"}, 
+                {id: "742945", recordist: "Manuel Tacke"}
+            ], group: "Calidris" },
+            { name: "Sanderling", recordings: [
+                {id: "938622", recordist: "Sonothèque ADVL"}, 
+                {id: "871244", recordist: "Lionel FREDERIC"}, 
+                {id: "774262", recordist: "Xavier Riera"}
+            ], group: "Calidris" },
+            { name: "Semipalmated Sandpiper", recordings: [
+                {id: "588528", recordist: "Stanislas Wroza"}, 
+                {id: "460718", recordist: "Paul Marvin"}
+            ], group: "Calidris" },
+            { name: "Stilt Sandpiper", recordings: [
+                {id: "238079", recordist: "Niels Krabbe"}
+            ], group: "Calidris" },
+            { name: "Pectoral Sandpiper", recordings: [
+                {id: "827812", recordist: "Tom Gale"}
+            ], group: "Calidris" },
+            { name: "Purple Sandpiper", recordings: [
+                {id: "588511", recordist: "Stanislas Wroza"}
+            ], group: "Calidris" },
+            
+            // Haliaeetus genus
+            { name: "Bald Eagle", recordings: [
+                {id: "527377", recordist: "Thomas Magarian"}, 
+                {id: "344281", recordist: "Paul Marvin"}
+            ], group: "Haliaeetus" },
+            
+            // Ardea genus
+            { name: "Great Blue Heron", recordings: [
+                {id: "560546", recordist: "Mark Nenadov"}
+            ], group: "Ardea" },
+            { name: "Great Egret", recordings: [
+                {id: "1015381", recordist: "Valerie Heemstra"}
+            ], group: "Ardea" },
+            
+            // Egretta genus
+            { name: "Snowy Egret", recordings: [
+                {id: "705551", recordist: "Paul Driver"}
+            ], group: "Egretta" },
+            { name: "Little Blue Heron", recordings: [
+                {id: "878467", recordist: "Daniel Parker"}
+            ], group: "Egretta" },
+            { name: "Tricolored Heron", recordings: [
+                {id: "975464", recordist: "GABRIEL LEITE"}
+            ], group: "Egretta" },
+            
+            // Butorides genus
+            { name: "Green Heron", recordings: [
+                {id: "1014824", recordist: "Stanislas Wroza"}
+            ], group: "Butorides" },
+            
+            // Nycticorax genus
+            { name: "Black-crowned Night-Heron", recordings: [
+                {id: "1021252", recordist: "Stanislas Wroza"}
+            ], group: "Nycticorax" },
+            
+            // Somateria genus
+            { name: "Common Eider", recordings: [
+                {id: "610303", recordist: "Lars Edenius"}
+            ], group: "Somateria" },
+            { name: "King Eider", recordings: [
+                {id: "181183", recordist: "Stein Ø. Nilsen"}
+            ], group: "Somateria" },
+            
+            // Falco genus
+            { name: "Peregrine Falcon", recordings: [
+                {id: "448562", recordist: "Romuald Mikusek"}
+            ], group: "Falco" },
+            { name: "Merlin", recordings: [
+                {id: "1014478", recordist: "Stanislas Wroza"}, 
+                {id: "896663", recordist: "Tero Linjama"}
+            ], group: "Falco" },
+            { name: "American Kestrel", recordings: [
+                {id: "1013542", recordist: "Stanislas Wroza"}, 
+                {id: "779660", recordist: "Patrice Mathieu"}
+            ], group: "Falco" },
+            
+            // Haemorhous genus
+            { name: "House Finch", recordings: [
+                {id: "743188", recordist: "Thomas G. Graves"}, 
+                {id: "572692", recordist: "Brian Hendrix"}
+            ], group: "Haemorhous" },
+            { name: "Purple Finch", recordings: [
+                {id: "1014550", recordist: "Stanislas Wroza"}, 
+                {id: "1014334", recordist: "Stanislas Wroza"}
+            ], group: "Haemorhous" },
+            
+            // Spinus genus
+            { name: "American Goldfinch", recordings: [
+                {id: "1017868", recordist: "Stanislas Wroza"}, 
+                {id: "958108", recordist: "Arjun Dutta"}, 
+                {id: "908406", recordist: "Thomas Ryder Payne"}
+            ], group: "Spinus" },
+            { name: "Pine Siskin", recordings: [
+                {id: "1014760", recordist: "Stanislas Wroza"}, 
+                {id: "592847", recordist: "Bruce Lagerquist"}
+            ], group: "Spinus" },
+            
+            // Colaptes genus
+            { name: "Northern Flicker", recordings: [
+                {id: "1015011", recordist: "Stanislas Wroza"}, 
+                {id: "1013307", recordist: "Stanislas Wroza"}, 
+                {id: "993993", recordist: "Lionel FREDERIC"}
+            ], group: "Colaptes" },
+            
+            // Empidonax genus
+            { name: "Acadian Flycatcher", recordings: [
+                {id: "839505", recordist: "Manuel Oudard"}, 
+                {id: "770496", recordist: "Andrés Mauricio López"}
+            ], group: "Empidonax" },
+            { name: "Alder Flycatcher", recordings: [
+                {id: "1015009", recordist: "Stanislas Wroza"}
+            ], group: "Empidonax" },
+            { name: "Least Flycatcher", recordings: [
+                {id: "1014724", recordist: "Stanislas Wroza"}, 
+                {id: "1013078", recordist: "Stanislas Wroza"}
+            ], group: "Empidonax" },
+            { name: "Willow Flycatcher", recordings: [
+                {id: "546131", recordist: "Thomas Magarian"}, 
+                {id: "1014837", recordist: "Stanislas Wroza"}
+            ], group: "Empidonax" },
+            { name: "Yellow-bellied Flycatcher", recordings: [
+                {id: "1014720", recordist: "Stanislas Wroza"}, 
+                {id: "1014718", recordist: "Stanislas Wroza"}
+            ], group: "Empidonax" },
+            
+            // Myiarchus genus
+            { name: "Great Crested Flycatcher", recordings: [
+                {id: "1012536", recordist: "Stanislas Wroza"}, 
+                {id: "916957", recordist: "Denis Provencher"}, 
+                {id: "880187", recordist: "Peter Boesman"}
+            ], group: "Myiarchus" },
+            
+            // Contopus genus
+            { name: "Olive-sided Flycatcher", recordings: [
+                {id: "962388", recordist: "A Richardson"}, 
+                {id: "489326", recordist: "Sunny"}
+            ], group: "Contopus" },
+            { name: "Eastern Wood-Pewee", recordings: [
+                {id: "1017148", recordist: "Manuel Sánchez-Nivicela"}, 
+                {id: "1014870", recordist: "Stanislas Wroza"}
+            ], group: "Contopus" },
+            
+            // Gallinula genus
+            { name: "Common Gallinule", recordings: [
+                {id: "898310", recordist: "Daniel Parker"}, 
+                {id: "898804", recordist: "Daniel Parker"}, 
+                {id: "715751", recordist: "William Whitehead"}
+            ], group: "Gallinula" },
+            
+            // Polioptila genus
+            { name: "Blue-gray Gnatcatcher", recordings: [
+                {id: "477207", recordist: "Thomas Magarian"}, 
+                {id: "717630", recordist: "Paul Marvin"}
+            ], group: "Polioptila" },
+            
+            // Limosa genus
+            { name: "Hudsonian Godwit", recordings: [
+                {id: "596819", recordist: "Robson Silva e Silva"}
+            ], group: "Limosa" },
+            { name: "Marbled Godwit", recordings: [
+                {id: "630018", recordist: "Paul Marvin"}
+            ], group: "Limosa" },
+            
+            // Bucephala genus (already defined)
+            { name: "Barrow's Goldeneye", recordings: [
+                {id: "488195", recordist: "Stanislas Wroza"}
+            ], group: "Bucephala" },
+            { name: "Common Goldeneye", recordings: [
+                {id: "853662", recordist: "Vladimír Nemček"}
+            ], group: "Bucephala" },
+            
+            // Anser genus
+            { name: "Greater White-fronted Goose", recordings: [
+                {id: "989168", recordist: "David Darrell-Lambert"}
+            ], group: "Anser" },
+            { name: "Snow Goose", recordings: [
+                {id: "1017852", recordist: "Stanislas Wroza"}
+            ], group: "Anser" },
+            
+            // Branta genus (already defined)
+            { name: "Canada Goose", recordings: [
+                {id: "994358", recordist: "David Darrell-Lambert"}, 
+                {id: "981815", recordist: "Will Scott"}
+            ], group: "Branta" },
+            
+            // Accipiter genus
+            { name: "Northern Goshawk", recordings: [
+                {id: "49346", recordist: "Andrew Spencer"}
+            ], group: "Accipiter" },
+            { name: "Cooper's Hawk", recordings: [
+                {id: "414129", recordist: "Nancy Norman"}, 
+                {id: "985664", recordist: "Don Profota"}
+            ], group: "Accipiter" },
+            { name: "Sharp-shinned Hawk", recordings: [
+                {id: "1014685", recordist: "Stanislas Wroza"}
+            ], group: "Accipiter" },
+            
+            // Quiscalus genus
+            { name: "Common Grackle", recordings: [
+                {id: "1014943", recordist: "Stanislas Wroza"}, 
+                {id: "1014942", recordist: "Stanislas Wroza"}, 
+                {id: "1014491", recordist: "Stanislas Wroza"}
+            ], group: "Quiscalus" },
+            
+            // Podiceps genus
+            { name: "Horned Grebe", recordings: [
+                {id: "188790", recordist: "Andrew Spencer"}
+            ], group: "Podiceps" },
+            { name: "Red-necked Grebe", recordings: [
+                {id: "410876", recordist: "brickegickel"}
+            ], group: "Podiceps" },
+            
+            // Podilymbus genus
+            { name: "Pied-billed Grebe", recordings: [
+                {id: "542620", recordist: "Lance A. M. Benner"}, 
+                {id: "971486", recordist: "Richard E. Webster"}
+            ], group: "Podilymbus" },
+            
+            // Pheucticus genus
+            { name: "Rose-breasted Grosbeak", recordings: [
+                {id: "914375", recordist: "Thomas Ryder Payne"}, 
+                {id: "860756", recordist: "Sue Riffe"}
+            ], group: "Pheucticus" },
+            
+            // Bonasa genus
+            { name: "Ruffed Grouse", recordings: [
+                {id: "132868", recordist: "Jonathon Jongsma"}, 
+                {id: "61517", recordist: "Jonathon Jongsma"}
+            ], group: "Bonasa" },
+            
+            // Larus genus
+            { name: "American Herring Gull", recordings: [
+                {id: "1013568", recordist: "Stanislas Wroza"}, 
+                {id: "112582", recordist: "Martin St-Michel"}
+            ], group: "Larus" },
+            { name: "Black-headed Gull", recordings: [
+                {id: "957597", recordist: "Francesco Sottile"}
+            ], group: "Larus" },
+            { name: "Bonaparte's Gull", recordings: [
+                {id: "1013580", recordist: "Stanislas Wroza"}, 
+                {id: "193660", recordist: "Garrett MacDonald"}
+            ], group: "Larus" },
+            { name: "Glaucous Gull", recordings: [
+                {id: "636430", recordist: "Thomas Ryder Payne"}
+            ], group: "Larus" },
+            { name: "Great Black-backed Gull", recordings: [
+                {id: "994659", recordist: "Johan Södercrantz"}, 
+                {id: "875426", recordist: "Stein Ø. Nilsen"}
+            ], group: "Larus" },
+            { name: "Iceland Gull", recordings: [
+                {id: "838893", recordist: "Andy Birch"}
+            ], group: "Larus" },
+            { name: "Laughing Gull", recordings: [
+                {id: "142543", recordist: "Bobby Wilcox"}
+            ], group: "Larus" },
+            { name: "Lesser Black-backed Gull", recordings: [
+                {id: "835008", recordist: "Hannu Varkki"}
+            ], group: "Larus" },
+            { name: "Ring-billed Gull", recordings: [
+                {id: "1012651", recordist: "Stanislas Wroza"}
+            ], group: "Larus" },
+            
+            // Circus genus
+            { name: "Northern Harrier", recordings: [
+                {id: "1014038", recordist: "Stanislas Wroza"}
+            ], group: "Circus" },
+            
+            // Buteo genus
+            { name: "Broad-winged Hawk", recordings: [
+                {id: "898460", recordist: "Valerie Heemstra"}, 
+                {id: "455134", recordist: "David Monroy Rengifo"}
+            ], group: "Buteo" },
+            { name: "Red-shouldered Hawk", recordings: [
+                {id: "1017863", recordist: "Stanislas Wroza"}, 
+                {id: "952544", recordist: "Rick Wheat"}
+            ], group: "Buteo" },
+            { name: "Red-tailed Hawk", recordings: [
+                {id: "139200", recordist: "Russ Wigh"}, 
+                {id: "43382", recordist: "Stuart Fisher"}
+            ], group: "Buteo" },
+            
+            // Archilochus genus
+            { name: "Ruby-throated Hummingbird", recordings: [
+                {id: "1013237", recordist: "Stanislas Wroza"}, 
+                {id: "956457", recordist: "Étienne Leroy"}
+            ], group: "Archilochus" },
+            
+            // Plegadis genus
+            { name: "Glossy Ibis", recordings: [
+                {id: "990340", recordist: "Esperanza Poveda"}, 
+                {id: "988844", recordist: "Esperanza Poveda"}
+            ], group: "Plegadis" },
+            
+            // Cyanocitta genus
+            { name: "Blue Jay", recordings: [
+                {id: "545364", recordist: "Thomas Magarian"}, 
+                {id: "1013390", recordist: "Stanislas Wroza"}, 
+                {id: "933597", recordist: "Thomas Magarian"}
+            ], group: "Cyanocitta" },
+            
+            // Junco genus
+            { name: "Dark-eyed Junco", recordings: [
+                {id: "1014358", recordist: "Stanislas Wroza"}, 
+                {id: "1013847", recordist: "Stanislas Wroza"}, 
+                {id: "1013748", recordist: "Stanislas Wroza"}, 
+                {id: "1013747", recordist: "Stanislas Wroza"}
+            ], group: "Junco" },
+            
+            // Charadrius genus
+            { name: "Killdeer", recordings: [
+                {id: "1021947", recordist: "David Darrell-Lambert"}, 
+                {id: "1012887", recordist: "Stanislas Wroza"}, 
+                {id: "606569", recordist: "Peter Ward and Ken Hall"}
+            ], group: "Charadrius" },
+            { name: "Semipalmated Plover", recordings: [
+                {id: "974538", recordist: "JAYRSON ARAUJO DE OLIVEIRA"}, 
+                {id: "974533", recordist: "JAYRSON ARAUJO DE OLIVEIRA"}, 
+                {id: "44053", recordist: "Alexandre Renaudier †"}
+            ], group: "Charadrius" },
+            { name: "Piping Plover", recordings: [
+                {id: "738565", recordist: "William Whitehead"}, 
+                {id: "278886", recordist: "Paul Driver"}
+            ], group: "Charadrius" },
+            
+            // Megaceryle genus
+            { name: "Belted Kingfisher", recordings: [
+                {id: "1019968", recordist: "Stanislas Wroza"}, 
+                {id: "1014761", recordist: "Stanislas Wroza"}
+            ], group: "Megaceryle" },
+            
+            // Regulus genus
+            { name: "Golden-crowned Kinglet", recordings: [
+                {id: "359339", recordist: "Thomas Magarian"}, 
+                {id: "1013480", recordist: "Stanislas Wroza"}, 
+                {id: "1013319", recordist: "Stanislas Wroza"}
+            ], group: "Regulus" },
+            { name: "Ruby-crowned Kinglet", recordings: [
+                {id: "1014756", recordist: "Stanislas Wroza"}, 
+                {id: "1014754", recordist: "Stanislas Wroza"}, 
+                {id: "1014439", recordist: "Stanislas Wroza"}
+            ], group: "Regulus" },
+            
+            // Pluvialis genus
+            { name: "American Golden-Plover", recordings: [
+                {id: "806658", recordist: "Vinícius Soares Domingues"}, 
+                {id: "149502", recordist: "Andrew Spenser"}
+            ], group: "Pluvialis" },
+            { name: "Black-bellied Plover", recordings: [
+                {id: "965660", recordist: "Paul Driver"}, 
+                {id: "965668", recordist: "Paul Driver"}, 
+                {id: "965657", recordist: "Paul Driver"}
+            ], group: "Pluvialis" },
+            
+            // Eremophila genus
+            { name: "Horned Lark", recordings: [
+                {id: "1007040", recordist: "Ed Pandolfino"}, 
+                {id: "941564", recordist: "Petter Westberg"}, 
+                {id: "765943", recordist: "Stanislas Wroza"}
+            ], group: "Eremophila" },
+            
+            // Calcarius genus
+            { name: "Lapland Longspur", recordings: [
+                {id: "940609", recordist: "Valerie Heemstra"}
+            ], group: "Calcarius" },
+            
+            // Gavia genus
+            { name: "Common Loon", recordings: [
+                {id: "488028", recordist: "Stanislas Wroza"}, 
+                {id: "432766", recordist: "Stanislas Wroza"}
+            ], group: "Gavia" },
+            
+            // Progne genus
+            { name: "Purple Martin", recordings: [
+                {id: "1016516", recordist: "David A. Brinkman"}, 
+                {id: "1012824", recordist: "Stanislas Wroza"}
+            ], group: "Progne" },
+            
+            // Sturnella genus
+            { name: "Eastern Meadowlark", recordings: [
+                {id: "1018270", recordist: "David Liebl"}, 
+                {id: "934443", recordist: "Thomas Magarian"}, 
+                {id: "818902", recordist: "Richard E. Webster"}
+            ], group: "Sturnella" },
+            
+            // Mergus genus
+            { name: "Common Merganser", recordings: [
+                {id: "611146", recordist: "Simon Elliott"}
+            ], group: "Mergus" },
+            { name: "Hooded Merganser", recordings: [
+                {id: "212480", recordist: "Russ Wigh"}
+            ], group: "Mergus" },
+            { name: "Red-breasted Merganser", recordings: [
+                {id: "424330", recordist: "Lars Edenius"}
+            ], group: "Mergus" },
+            
+            // Mimus genus
+            { name: "Northern Mockingbird", recordings: [
+                {id: "981689", recordist: "Shelby M Palmer"}, 
+                {id: "871984", recordist: "Scott Crabtree"}, 
+                {id: "636554", recordist: "Thomas Ryder Payne"}
+            ], group: "Mimus" },
+            
+            // Chordeiles genus
+            { name: "Common Nighthawk", recordings: [
+                {id: "1024243", recordist: "Greg Irving"}, 
+                {id: "1015174", recordist: "Melissa Hafting"}
+            ], group: "Chordeiles" },
+            
+            // Sitta genus
+            { name: "Red-breasted Nuthatch", recordings: [
+                {id: "1022990", recordist: "Stanislas Wroza"}, 
+                {id: "1014440", recordist: "Stanislas Wroza"}, 
+                {id: "1014147", recordist: "Stanislas Wroza"}, 
+                {id: "443284", recordist: "Ed Pandolfino"}
+            ], group: "Sitta" },
+            { name: "White-breasted Nuthatch", recordings: [
+                {id: "409948", recordist: "Lance A. M. Benner"}, 
+                {id: "360980", recordist: "Thomas Magarian"}, 
+                {id: "560678", recordist: "Russ Wigh"}
+            ], group: "Sitta" },
+            
+            // Icterus genus
+            { name: "Baltimore Oriole", recordings: [
+                {id: "1014853", recordist: "Stanislas Wroza"}, 
+                {id: "944746", recordist: "Johan Chaves"}, 
+                {id: "839510", recordist: "Manuel Oudard"}
+            ], group: "Icterus" },
+            { name: "Orchard Oriole", recordings: [
+                {id: "804246", recordist: "Scott Gravette"}, 
+                {id: "691924", recordist: "Manuel Grosselet"}
+            ], group: "Icterus" },
+            
+            // Pandion genus
+            { name: "Osprey", recordings: [
+                {id: "573484", recordist: "Manuel Grosselet"}, 
+                {id: "1020815", recordist: "Stanislas Wroza"}, 
+                {id: "488251", recordist: "Manuel Grosselet"}
+            ], group: "Pandion" },
+            
+            // Seiurus genus
+            { name: "Ovenbird", recordings: [
+                {id: "1014284", recordist: "Stanislas Wroza"}, 
+                {id: "1014282", recordist: "Stanislas Wroza"}, 
+                {id: "1013788", recordist: "Stanislas Wroza"}, 
+                {id: "964345", recordist: "A Richardson"}
+            ], group: "Seiurus" },
+            
+            // Strix genus
+            { name: "Barred Owl", recordings: [
+                {id: "1002439", recordist: "steve"}, 
+                {id: "956792", recordist: "Kayla Brown"}, 
+                {id: "855253", recordist: "Russ Wigh"}
+            ], group: "Strix" },
+            
+            // Megascops genus
+            { name: "Eastern Screech-Owl", recordings: [
+                {id: "62774", recordist: "Mike Nelson"}, 
+                {id: "52455", recordist: "Mike Nelson"}
+            ], group: "Megascops" },
+            
+            // Bubo genus
+            { name: "Great Horned Owl", recordings: [
+                {id: "569819", recordist: "Russ Wigh"}, 
+                {id: "176001", recordist: "Mike Nelson"}
+            ], group: "Bubo" },
+            
+            // Aegolius genus
+            { name: "Northern Saw-whet Owl", recordings: [
+                {id: "982746", recordist: "Peter Mundale"}, 
+                {id: "878830", recordist: "Kayla Brown"}, 
+                {id: "702864", recordist: "Jeff Stewart"}
+            ], group: "Aegolius" },
+            
+            // Asio genus
+            { name: "Short-eared Owl", recordings: [
+                {id: "993402", recordist: "Albert Lastukhin"}
+            ], group: "Asio" },
+            
+            // Haematopus genus
+            { name: "American Oystercatcher", recordings: [
+                {id: "573992", recordist: "Manuel Grosselet"}, 
+                {id: "572817", recordist: "Manuel Grosselet"}, 
+                {id: "572421", recordist: "Manual Grosselet"}
+            ], group: "Haematopus" },
+            
+            // Setophaga genus
+            { name: "Northern Parula", recordings: [
+                {id: "1013946", recordist: "Stanislas Wroza"}, 
+                {id: "1013945", recordist: "Stanislas Wroza"}, 
+                {id: "1013411", recordist: "Stanislas Wroza"}, 
+                {id: "1013262", recordist: "Stanislas Wroza"}, 
+                {id: "843699", recordist: "Valerie Heemstra"}, 
+                {id: "406011", recordist: "Paul Marvin"}
+            ], group: "Setophaga" },
+            { name: "American Redstart", recordings: [
+                {id: "1014856", recordist: "Stanislas Wroza"}, 
+                {id: "1013901", recordist: "Stanislas Wroza"}, 
+                {id: "1012703", recordist: "Stanislas Wroza"}, 
+                {id: "998836", recordist: "Lionel FREDERIC"}
+            ], group: "Setophaga" },
+            { name: "Black-and-white Warbler", recordings: [
+                {id: "1013960", recordist: "Stanislas Wroza"}, 
+                {id: "1013903", recordist: "Stanislas Wroza"}, 
+                {id: "1013804", recordist: "Stanislas Wroza"}, 
+                {id: "1013799", recordist: "Stanislas Wroza"}
+            ], group: "Setophaga" },
+            { name: "Black-throated Blue Warbler", recordings: [
+                {id: "1013892", recordist: "Stanislas Wroza"}, 
+                {id: "1013116", recordist: "Stanislas Wroza"}, 
+                {id: "839838", recordist: "Manuel Oudard"}, 
+                {id: "795317", recordist: "Bobby Wilcox"}, 
+                {id: "415422", recordist: "Étienne Leroy"}
+            ], group: "Setophaga" },
+            { name: "Black-throated Green Warbler", recordings: [
+                {id: "552497", recordist: "Aidan Place"}, 
+                {id: "371370", recordist: "Gary Harbour"}, 
+                {id: "1014770", recordist: "Stanislas Wroza"}, 
+                {id: "1014732", recordist: "Stanislas Wroza"}, 
+                {id: "1014366", recordist: "Stanislas Wroza"}, 
+                {id: "1013767", recordist: "Stanislas Wroza"}
+            ], group: "Setophaga" },
+            { name: "Blackburnian Warbler", recordings: [
+                {id: "1014459", recordist: "Stanislas Wroza"}, 
+                {id: "1014052", recordist: "Stanislas Wroza"}, 
+                {id: "1013106", recordist: "Stanislas Wroza"}, 
+                {id: "1002532", recordist: "Jan Huus"}
+            ], group: "Setophaga" },
+            { name: "Blackpoll Warbler", recordings: [
+                {id: "386747", recordist: "Paolo Matteucci"}, 
+                {id: "1014738", recordist: "Stanislas Wroza"}, 
+                {id: "328797", recordist: "Lucas Berrigan"}, 
+                {id: "328712", recordist: "Lucas Berrigan"}
+            ], group: "Setophaga" },
+            { name: "Blue-winged Warbler", recordings: [
+                {id: "839511", recordist: "Manuel Oudard"}, 
+                {id: "392267", recordist: "Antonio Xeira"}, 
+                {id: "385393", recordist: "Matt Wistrand"}, 
+                {id: "827798", recordist: "Richard E. Webster"}
+            ], group: "Setophaga" },
+            { name: "Canada Warbler", recordings: [
+                {id: "444950", recordist: "Christopher McPherson"}, 
+                {id: "411028", recordist: "Matthew Gable"}, 
+                {id: "1015016", recordist: "Stanislas Wroza"}, 
+                {id: "1014128", recordist: "Stanislas Wroza"}
+            ], group: "Setophaga" },
+            { name: "Cape May Warbler", recordings: [
+                {id: "1013472", recordist: "Stanislas Wroza"}, 
+                {id: "1013293", recordist: "Stanislas Wroza"}, 
+                {id: "1013292", recordist: "Stanislas Wroza"}, 
+                {id: "1013187", recordist: "Stanislas Wroza"}, 
+                {id: "418096", recordist: "Sue Riffe"}, 
+                {id: "319659", recordist: "Martin St-Michel"}, 
+                {id: "1022841", recordist: "Stanislas Wroza"}, 
+                {id: "1021796", recordist: "Stanislas Wroza"}
+            ], group: "Setophaga" },
+            { name: "Cerulean Warbler", recordings: [
+                {id: "691303", recordist: "Christopher McPherson"}, 
+                {id: "570835", recordist: "Matt Wistrand"}, 
+                {id: "420726", recordist: "Matt Wistrand"}, 
+                {id: "33610", recordist: "Andrew Spenser"}
+            ], group: "Setophaga" },
+            { name: "Chestnut-sided Warbler", recordings: [
+                {id: "1015054", recordist: "Stanislas Wroza"}, 
+                {id: "1014421", recordist: "Stanislas Wroza"}, 
+                {id: "1014260", recordist: "Stanislas Wroza"}, 
+                {id: "1014256", recordist: "Stanislas Wroza"}, 
+                {id: "1014095", recordist: "Stanislas Wroza"}, 
+                {id: "839823", recordist: "Manuel Oudard"}, 
+                {id: "417994", recordist: "Sue Riffe"}
+            ], group: "Setophaga" },
+            { name: "Hooded Warbler", recordings: [
+                {id: "570957", recordist: "Russ Wigh"}, 
+                {id: "996861", recordist: "Molly Jacobson"}, 
+                {id: "877004", recordist: "Skyler Bol"}, 
+                {id: "827853", recordist: "Richard E. Webster"}
+            ], group: "Setophaga" },
+            { name: "Magnolia Warbler", recordings: [
+                {id: "1014112", recordist: "Stanislas Wroza"}, 
+                {id: "1014736", recordist: "Stanislas Wroza"}, 
+                {id: "1013957", recordist: "Stanislas Wroza"}, 
+                {id: "1013443", recordist: "Stanislas Wroza"}, 
+                {id: "1013441", recordist: "Stanislas Wroza"}, 
+                {id: "962395", recordist: "A Richardson"}, 
+                {id: "729540", recordist: "Sunny Tseng"}
+            ], group: "Setophaga" },
+            { name: "Mourning Warbler", recordings: [
+                {id: "1015056", recordist: "Stanislas Wroza"}, 
+                {id: "1014326", recordist: "Stanislas Wroza"}, 
+                {id: "1013993", recordist: "Stanislas Wroza"}, 
+                {id: "448187", recordist: "Paul Driver"}
+            ], group: "Setophaga" },
+            { name: "Nashville Warbler", recordings: [
+                {id: "1013982", recordist: "Stanislas Wroza"}, 
+                {id: "1013951", recordist: "Stanislas Wroza"}, 
+                {id: "1013948", recordist: "Stanislas Wroza"}, 
+                {id: "938997", recordist: "Brian Cox"}, 
+                {id: "908351", recordist: "Thomas Ryder Payne"}
+            ], group: "Setophaga" },
+            { name: "Orange-crowned Warbler", recordings: [
+                {id: "561187", recordist: "Russ Wigh"}, 
+                {id: "354834", recordist: "Frank Lambert"}, 
+                {id: "286960", recordist: "Tim Spahr"}
+            ], group: "Setophaga" },
+            { name: "Palm Warbler", recordings: [
+                {id: "111161", recordist: "Mike Nelson"}, 
+                {id: "69906", recordist: "Paul Driver"}, 
+                {id: "54140", recordist: "Mike Nelson"}, 
+                {id: "189607", recordist: "Richard E. Webster"}
+            ], group: "Setophaga" },
+            { name: "Pine Warbler", recordings: [
+                {id: "476138", recordist: "John A. Middleton Jr."}, 
+                {id: "1012486", recordist: "Stanislas Wroza"}, 
+                {id: "712989", recordist: "Bruce Lagerquist"}, 
+                {id: "691771", recordist: "Christopher McPherson"}
+            ], group: "Setophaga" },
+            { name: "Prairie Warbler", recordings: [
+                {id: "655862", recordist: "William Whitehead"}, 
+                {id: "192535", recordist: "Paul Marvin"}, 
+                {id: "54329", recordist: "Mike Nelson"}, 
+                {id: "672647", recordist: "William Whitehead"}
+            ], group: "Setophaga" },
+            { name: "Tennessee Warbler", recordings: [
+                {id: "1022028", recordist: "Manuel Sánchez-Nivicela"}, 
+                {id: "1014430", recordist: "Stanislas Wroza"}, 
+                {id: "1013989", recordist: "Stanislas Wroza"}, 
+                {id: "1012522", recordist: "Stanislas Wroza"}
+            ], group: "Setophaga" },
+            { name: "Wilson's Warbler", recordings: [
+                {id: "1014410", recordist: "Stanislas Wroza"}, 
+                {id: "1014396", recordist: "Stanislas Wroza"}, 
+                {id: "898686", recordist: "Ed Pandolfino"}
+            ], group: "Setophaga" },
+            { name: "Yellow Warbler", recordings: [
+                {id: "1014860", recordist: "Stanislas Wroza"}, 
+                {id: "1013004", recordist: "Stanislas Wroza"}, 
+                {id: "1012836", recordist: "Stanislas Wroza"}, 
+                {id: "1012459", recordist: "Stanislas Wroza"}, 
+                {id: "972894", recordist: "Étienne Leroy"}, 
+                {id: "828196", recordist: "Richard E. Webster"}, 
+                {id: "749760", recordist: "Sunny Tseng"}
+            ], group: "Setophaga" },
+            { name: "Yellow-rumped Warbler", recordings: [
+                {id: "1020578", recordist: "Stanislas Wroza"}, 
+                {id: "1020534", recordist: "Stanislas Wroza"}, 
+                {id: "1014766", recordist: "Stanislas Wroza"}, 
+                {id: "1014248", recordist: "Stanislas Wroza"}, 
+                {id: "938989", recordist: "Brian Cox"}
+            ], group: "Setophaga" },
+            
+            // Geothlypis genus
+            { name: "Common Yellowthroat", recordings: [
+                {id: "664722", recordist: "Matthew R. Halley"}, 
+                {id: "282990", recordist: "Daniel Parker"}, 
+                {id: "255485", recordist: "Daniel Parker"}
+            ], group: "Geothlypis" },
+            
+            // Parkesia genus
+            { name: "Louisiana Waterthrush", recordings: [
+                {id: "408861", recordist: "Philip Vanbergen"}, 
+                {id: "5134", recordist: "Nathan Pieplow"}
+            ], group: "Parkesia" },
+            { name: "Northern Waterthrush", recordings: [
+                {id: "1014784", recordist: "Stanislas Wroza"}, 
+                {id: "1013463", recordist: "Stanislas Wroza"}, 
+                {id: "1013460", recordist: "Stanislas Wroza"}, 
+                {id: "1013454", recordist: "Stanislas Wroza"}, 
+                {id: "1013123", recordist: "Stanislas Wroza"}
+            ], group: "Parkesia" },
+            
+            // Bombycilla genus
+            { name: "Cedar Waxwing", recordings: [
+                {id: "1014830", recordist: "Stanislas Wroza"}, 
+                {id: "1014827", recordist: "Stanislas Wroza"}, 
+                {id: "1014353", recordist: "Stanislas Wroza"}
+            ], group: "Bombycilla" },
+            
+            // Numenius genus
+            { name: "Whimbrel", recordings: [
+                {id: "1026524", recordist: "David Darrell-Lambert"}, 
+                {id: "934138", recordist: "Doug Hynes"}, 
+                {id: "629774", recordist: "Paul Marvin"}
+            ], group: "Numenius" },
+            
+            // Antrostomus genus
+            { name: "Eastern Whip-poor-will", recordings: [
+                {id: "325433", recordist: "Daniel Parker"}, 
+                {id: "905499", recordist: "steve"}
+            ], group: "Antrostomus" },
+            
+            // Mareca genus
+            { name: "American Wigeon", recordings: [
+                {id: "857365", recordist: "Scott Crabtree"}
+            ], group: "Mareca" },
+            
+            // Tringa genus
+            { name: "Willet", recordings: [
+                {id: "474504", recordist: "John A. Middleton Jr."}, 
+                {id: "995148", recordist: "Lionel FREDERIC"}, 
+                {id: "780566", recordist: "Richard E. Webster"}, 
+                {id: "651133", recordist: "Paul Driver"}
+            ], group: "Tringa" },
+            { name: "Greater Yellowlegs", recordings: [
+                {id: "1021056", recordist: "Stanislas Wroza"}, 
+                {id: "939267", recordist: "JAYRSON ARAUJO DE OLIVEIRA"}, 
+                {id: "871348", recordist: "José Dellacasa Bravo"}
+            ], group: "Tringa" },
+            { name: "Lesser Yellowlegs", recordings: [
+                {id: "1013371", recordist: "Stanislas Wroza"}, 
+                {id: "1013226", recordist: "Stanislas Wroza"}, 
+                {id: "862525", recordist: "Francisco contreras"}
+            ], group: "Tringa" },
+            { name: "Solitary Sandpiper", recordings: [
+                {id: "1021691", recordist: "Stanislas Wroza"}, 
+                {id: "1012878", recordist: "Stanislas Wroza"}
+            ], group: "Tringa" },
+            
+            // Scolopax genus
+            { name: "American Woodcock", recordings: [
+                {id: "531565", recordist: "William Whitehead"}, 
+                {id: "445610", recordist: "Stanislas Wroza"}
+            ], group: "Scolopax" },
+            
+            // Dryobates genus
+            { name: "Downy Woodpecker", recordings: [
+                {id: "547321", recordist: "Joseph Morlan"}, 
+                {id: "546151", recordist: "Thomas Magarian"}, 
+                {id: "531280", recordist: "Thomas Magarian"}
+            ], group: "Dryobates" },
+            { name: "Hairy Woodpecker", recordings: [
+                {id: "961053", recordist: "Sue Riffe"}, 
+                {id: "772371", recordist: "Paul Driver"}
+            ], group: "Dryobates" },
+            
+            // Dryocopus genus
+            { name: "Pileated Woodpecker", recordings: [
+                {id: "1012561", recordist: "Stanislas Wroza"}, 
+                {id: "703903", recordist: "Jeff Stewart"}, 
+                {id: "951714", recordist: "Scott Crabtree"}
+            ], group: "Dryocopus" },
+            
+            // Melanerpes genus
+            { name: "Red-bellied Woodpecker", recordings: [
+                {id: "962378", recordist: "A Richardson"}, 
+                {id: "713255", recordist: "Bruce Lagerquist"}, 
+                {id: "687174", recordist: "David A. Brinkman"}, 
+                {id: "563618", recordist: "Brian Hendrix"}
+            ], group: "Melanerpes" },
+            { name: "Yellow-bellied Sapsucker", recordings: [
+                {id: "1014604", recordist: "David A. Brinkman"}, 
+                {id: "1012618", recordist: "Stanislas Wroza"}
+            ], group: "Melanerpes" },
+            
+            // Thryothorus genus
+            { name: "Carolina Wren", recordings: [
+                {id: "356085", recordist: "Ted Floyd"}, 
+                {id: "358111", recordist: "Thomas Magarian"}, 
+                {id: "923843", recordist: "Leonardo Guzman Hernandez"}, 
+                {id: "905700", recordist: "Leonardo Guzman Hernandez"}
+            ], group: "Thryothorus" },
+            
+            // Cistothorus genus
+            { name: "Marsh Wren", recordings: [
+                {id: "1013498", recordist: "Stanislas Wroza"}, 
+                {id: "1013495", recordist: "Stanislas Wroza"}, 
+                {id: "941860", recordist: "Paul Marvin"}, 
+                {id: "900080", recordist: "Ed Pandolfino"}
+            ], group: "Cistothorus" },
+            
+            // Troglodytes genus
+            { name: "House Wren", recordings: [
+                {id: "554509", recordist: "Lauren Harter"}, 
+                {id: "558995", recordist: "radrat"}, 
+                {id: "608411", recordist: "Manuel Grosselet"}, 
+                {id: "491643", recordist: "Ian Hearn"}
+            ], group: "Troglodytes" },
+            { name: "Winter Wren", recordings: [
+                {id: "1015166", recordist: "Melissa Hafting"}, 
+                {id: "965432", recordist: "A Richardson"}, 
+                {id: "341249", recordist: "Ted Floyd"}, 
+                {id: "293813", recordist: "Jim Holmes"}
+            ], group: "Troglodytes" },
+            
+            // Rallus genus
+            { name: "Clapper Rail", recordings: [
+                {id: "606990", recordist: "Russ Wigh"}, 
+                {id: "179434", recordist: "Russ Wigh"}
+            ], group: "Rallus" },
+            { name: "Virginia Rail", recordings: [
+                {id: "1013316", recordist: "Stanislas Wroza"}, 
+                {id: "979245", recordist: "Frank Severson"}
+            ], group: "Rallus" },
+            { name: "Sora", recordings: [
+                {id: "1013257", recordist: "Stanislas Wroza"}, 
+                {id: "949166", recordist: "Ed Pandolfino"}
+            ], group: "Rallus" },
+            
+            // Corvus genus (already defined)
+            { name: "Common Raven", recordings: [
+                {id: "691471", recordist: "Barry Edmonston"}, 
+                {id: "383435", recordist: "Niels Krabbe"}
+            ], group: "Corvus" },
+            
+            // Phasianus genus
+            { name: "Ring-necked Pheasant", recordings: [
+                {id: "619200", recordist: "david m"}, 
+                {id: "875284", recordist: "david m"}
+            ], group: "Phasianus" },
+            
+            // Anthus genus
+            { name: "American Pipit", recordings: [
+                {id: "834498", recordist: "Stanislas Wroza"}, 
+                {id: "834494", recordist: "Stanislas Wroza"}, 
+                {id: "203608", recordist: "Andrew Spenser"}
+            ], group: "Anthus" },
+            
+            // Spizella genus
+            { name: "American Tree Sparrow", recordings: [
+                {id: "810544", recordist: "Jeff Stewart"}, 
+                {id: "608741", recordist: "Christopher McPherson"}
+            ], group: "Spizella" },
+            { name: "Chipping Sparrow", recordings: [
+                {id: "1013215", recordist: "Stanislas Wroza"}, 
+                {id: "1012541", recordist: "Stanislas Wroza"}, 
+                {id: "816010", recordist: "Andrew Sonea"}
+            ], group: "Spizella" },
+            { name: "Clay-colored Sparrow", recordings: [
+                {id: "813073", recordist: "Andrew Sonea"}
+            ], group: "Spizella" },
+            { name: "Field Sparrow", recordings: [
+                {id: "901416", recordist: "Valerie Heemstra"}, 
+                {id: "320482", recordist: "Jonathon Jongsma"}
+            ], group: "Spizella" },
+            
+            // Passerculus genus
+            { name: "Savannah Sparrow", recordings: [
+                {id: "1021629", recordist: "Stanislas Wroza"}, 
+                {id: "1013345", recordist: "Stanislas Wroza"}
+            ], group: "Passerculus" },
+            
+            // Melospiza genus
+            { name: "Song Sparrow", recordings: [
+                {id: "550704", recordist: "Mark Nenadov"}, 
+                {id: "540261", recordist: "Jarrod Swackhamer"}
+            ], group: "Melospiza" },
+            { name: "Swamp Sparrow", recordings: [
+                {id: "553925", recordist: "Mark Nenadov"}, 
+                {id: "687137", recordist: "David A. Brinkman"}, 
+                {id: "446809", recordist: "Bobby Wilcox"}
+            ], group: "Melospiza" },
+            { name: "Lincoln's Sparrow", recordings: [
+                {id: "1014978", recordist: "Stanislas Wroza"}, 
+                {id: "1014969", recordist: "Stanislas Wroza"}, 
+                {id: "893200", recordist: "Ned Bohman"}
+            ], group: "Melospiza" },
+            
+            // Passerella genus
+            { name: "Fox Sparrow", recordings: [
+                {id: "1014681", recordist: "Stanislas Wroza"}, 
+                {id: "1014506", recordist: "Stanislas Wroza"}
+            ], group: "Passerella" },
+            
+            // Ammodramus genus
+            { name: "Grasshopper Sparrow", recordings: [
+                {id: "691452", recordist: "Christopher McPherson"}
+            ], group: "Ammodramus" },
+            { name: "Nelson's Sparrow", recordings: [
+                {id: "664093", recordist: "Paul Driver"}
+            ], group: "Ammodramus" },
+            { name: "Saltmarsh Sparrow", recordings: [
+                {id: "55181", recordist: "Andrew Spenser"}
+            ], group: "Ammodramus" },
+            { name: "Seaside Sparrow", recordings: [
+                {id: "103408", recordist: "L G Price"}
+            ], group: "Ammodramus" },
+            
+            // Zonotrichia genus
+            { name: "White-crowned Sparrow", recordings: [
+                {id: "552981", recordist: "Joseph Morlan"}, 
+                {id: "216470", recordist: "Terry Davis"}
+            ], group: "Zonotrichia" },
+            { name: "White-throated Sparrow", recordings: [
+                {id: "1013829", recordist: "Stanislas Wroza"}, 
+                {id: "1012912", recordist: "Stanislas Wroza"}, 
+                {id: "749991", recordist: "Sunny Tseng"}
+            ], group: "Zonotrichia" },
+            
+            // Passer genus
+            { name: "House Sparrow", recordings: [
+                {id: "997055", recordist: "João Tomás"}, 
+                {id: "995205", recordist: "Molly Bell"}
+            ], group: "Passer" },
+            
+            // Sturnus genus
+            { name: "European Starling", recordings: [
+                {id: "981795", recordist: "Susanne Kuijpers"}, 
+                {id: "897192", recordist: "Pia"}, 
+                {id: "670020", recordist: "Filippo Ceccolini"}
+            ], group: "Sturnus" },
+            
+            // Riparia genus
+            { name: "Bank Swallow", recordings: [
+                {id: "1001819", recordist: "Ulf Elman"}, 
+                {id: "247300", recordist: "Jarek Matusiak"}
+            ], group: "Riparia" },
+            
+            // Hirundo genus
+            { name: "Barn Swallow", recordings: [
+                {id: "1021575", recordist: "Stanislas Wroza"}, 
+                {id: "1021570", recordist: "Stanislas Wroza"}
+            ], group: "Hirundo" },
+            
+            // Petrochelidon genus
+            { name: "Cliff Swallow", recordings: [
+                {id: "1014908", recordist: "Stanislas Wroza"}, 
+                {id: "1014906", recordist: "Stanislas Wroza"}, 
+                {id: "573027", recordist: "Manuel Grosselet"}
+            ], group: "Petrochelidon" },
+            
+            // Stelgidopteryx genus
+            { name: "Northern Rough-winged Swallow", recordings: [
+                {id: "542595", recordist: "Jarrod Swackhamer"}, 
+                {id: "567239", recordist: "Russ Wigh"}
+            ], group: "Stelgidopteryx" },
+            
+            // Tachycineta genus
+            { name: "Tree Swallow", recordings: [
+                {id: "475639", recordist: "Mark Nenadov"}, 
+                {id: "612860", recordist: "Sue Riffe"}
+            ], group: "Tachycineta" },
+            
+            // Cygnus genus
+            { name: "Mute Swan", recordings: [
+                {id: "705253", recordist: "Dominique Guillerme"}
+            ], group: "Cygnus" },
+            
+            // Chaetura genus
+            { name: "Chimney Swift", recordings: [
+                {id: "1014800", recordist: "Stanislas Wroza"}, 
+                {id: "914380", recordist: "Thomas Ryder Payne"}
+            ], group: "Chaetura" },
+            
+            // Piranga genus
+            { name: "Scarlet Tanager", recordings: [
+                {id: "564227", recordist: "K Lantz"}, 
+                {id: "1013157", recordist: "Stanislas Wroza"}, 
+                {id: "1002530", recordist: "Jan Huus"}, 
+                {id: "938800", recordist: "Sue Riffe"}
+            ], group: "Piranga" },
+            
+            // Sterna genus
+            { name: "Arctic Tern", recordings: [
+                {id: "1026849", recordist: "Paul Kelly"}, 
+                {id: "139659", recordist: "Andrew Spenser"}
+            ], group: "Sterna" },
+            { name: "Common Tern", recordings: [
+                {id: "1025695", recordist: "Shuangqi Liu"}, 
+                {id: "1016924", recordist: "Ulf Elman"}
+            ], group: "Sterna" },
+            { name: "Forster's Tern", recordings: [
+                {id: "781026", recordist: "Paul Driver"}, 
+                {id: "408569", recordist: "Frank Lambert"}, 
+                {id: "302358", recordist: "Paul Marvin"}
+            ], group: "Sterna" },
+            { name: "Least Tern", recordings: [
+                {id: "665638", recordist: "Paul Lynch"}, 
+                {id: "659701", recordist: "Paul Lynch"}
+            ], group: "Sterna" },
+            { name: "Roseate Tern", recordings: [
+                {id: "1012446", recordist: "Paul Kelly"}, 
+                {id: "737106", recordist: "Irish Wildlife Sounds"}
+            ], group: "Sterna" },
+            
+            // Chlidonias genus
+            { name: "Black Tern", recordings: [
+                {id: "918511", recordist: "Paul Coiffard"}, 
+                {id: "771990", recordist: "Frank Roos"}
+            ], group: "Chlidonias" },
+            
+            // Toxostoma genus
+            { name: "Brown Thrasher", recordings: [
+                {id: "537552", recordist: "Sue Riffe"}, 
+                {id: "231517", recordist: "Peter Boesman"}
+            ], group: "Toxostoma" },
+            
+            // Catharus genus
+            { name: "Bicknell's Thrush", recordings: [
+                {id: "1014539", recordist: "Stanislas Wroza"}
+            ], group: "Catharus" },
+            { name: "Gray-cheeked Thrush", recordings: [
+                {id: "940496", recordist: "Seth Beaudreault"}, 
+                {id: "802739", recordist: "Jeff Stewart"}
+            ], group: "Catharus" },
+            { name: "Hermit Thrush", recordings: [
+                {id: "138263", recordist: "Mike Nelson"}, 
+                {id: "135119", recordist: "Dan Lane"}, 
+                {id: "89174", recordist: "Mike Nelson"}
+            ], group: "Catharus" },
+            { name: "Swainson's Thrush", recordings: [
+                {id: "1014350", recordist: "Stanislas Wroza"}, 
+                {id: "1014012", recordist: "Stanislas Wroza"}
+            ], group: "Catharus" },
+            { name: "Veery", recordings: [
+                {id: "1013966", recordist: "Stanislas Wroza"}, 
+                {id: "1012569", recordist: "Stanislas Wroza"}, 
+                {id: "919159", recordist: "Valerie Heemstra"}
+            ], group: "Catharus" },
+            { name: "Wood Thrush", recordings: [
+                {id: "995785", recordist: "Rory Nefdt"}, 
+                {id: "827235", recordist: "Richard E. Webster"}
+            ], group: "Catharus" },
+            
+            // Baeolophus genus
+            { name: "Tufted Titmouse", recordings: [
+                {id: "1014938", recordist: "Stanislas Wroza"}, 
+                {id: "793408", recordist: "Jim Berry"}, 
+                {id: "572375", recordist: "Brian Hendrix"}
+            ], group: "Baeolophus" },
+            
+            // Pipilo genus
+            { name: "Eastern Towhee", recordings: [
+                {id: "375279", recordist: "Jorge de Leon Cardozo & Susan Hochgraf"}, 
+                {id: "827513", recordist: "Richard E. Webster"}
+            ], group: "Pipilo" },
+            
+            // Meleagris genus
+            { name: "Wild Turkey", recordings: [
+                {id: "520057", recordist: "Thomas Paine"}
+            ], group: "Meleagris" },
+            
+            // Arenaria genus
+            { name: "Ruddy Turnstone", recordings: [
+                {id: "1003017", recordist: "Albert Lastukhin"}, 
+                {id: "765589", recordist: "Stanislas Wroza"}
+            ], group: "Arenaria" },
+            
+            // Vireo genus
+            { name: "Blue-headed Vireo", recordings: [
+                {id: "1013565", recordist: "Stanislas Wroza"}, 
+                {id: "1013559", recordist: "Stanislas Wroza"}, 
+                {id: "1008370", recordist: "David A. Brinkman"}
+            ], group: "Vireo" },
+            { name: "Philadelphia Vireo", recordings: [
+                {id: "1014457", recordist: "Stanislas Wroza"}, 
+                {id: "1013934", recordist: "Stanislas Wroza"}, 
+                {id: "189437", recordist: "Andrew Spenser"}
+            ], group: "Vireo" },
+            { name: "Red-eyed Vireo", recordings: [
+                {id: "1014455", recordist: "Stanislas Wroza"}, 
+                {id: "840741", recordist: "Manuel Oudard"}, 
+                {id: "1015066", recordist: "Stanislas Wroza"}, 
+                {id: "1014442", recordist: "Stanislas Wroza"}
+            ], group: "Vireo" },
+            { name: "Warbling Vireo", recordings: [
+                {id: "827584", recordist: "Richard E. Webster"}, 
+                {id: "827589", recordist: "Richard E. Webster"}, 
+                {id: "101861", recordist: "Daniel Lane"}
+            ], group: "Vireo" },
+            { name: "White-eyed Vireo", recordings: [
+                {id: "989689", recordist: "Scott Gravette"}, 
+                {id: "901111", recordist: "David Tattersley"}, 
+                {id: "345866", recordist: "Paul Marvin"}
+            ], group: "Vireo" },
+            { name: "Yellow-throated Vireo", recordings: [
+                {id: "1012637", recordist: "Stanislas Wroza"}, 
+                {id: "1002062", recordist: "Sue Riffe"}
+            ], group: "Vireo" },
+            
+            // Gallinago genus
+            { name: "Wilson's Snipe", recordings: [
+                {id: "1011215", recordist: "Teet Sirotkin"}, 
+                {id: "999548", recordist: "Musse Björklund"}
+            ], group: "Gallinago" },
+            
+            // Rynchops genus
+            { name: "Black Skimmer", recordings: [
+                {id: "805358", recordist: "Alex Lin-Moore"}
+            ], group: "Rynchops" },
+            
+            // Lanius genus
+            { name: "Northern Shrike", recordings: [
+                {id: "91967", recordist: "Andrew Spenser"}
+            ], group: "Lanius" },
+            
+            // Turdus genus
+            { name: "American Robin", recordings: [
+                {id: "825254", recordist: "Richard E. Webster"}, 
+                {id: "310256", recordist: "Daniel Parker"}, 
+                {id: "158036", recordist: "Daniel Parker"}, 
+                {id: "335341", recordist: "Daniel Parker"}
+            ], group: "Turdus" }
+        ];
+
+        // DOM elements
+        const audioElement = document.getElementById('bird-audio');
+        const answerElement = document.getElementById('answer');
+        const recordingInfoElement = document.getElementById('recording-info');
+        const revealBtn = document.getElementById('reveal-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const currentCardSpan = document.getElementById('current-card');
+        const totalCardsSpan = document.getElementById('total-cards');
+        const progressFill = document.getElementById('progress-fill');
+        const shuffleHeaderBtn = document.getElementById('shuffle-header-btn');
+        const speciesContainer = document.getElementById('species-container');
+        const selectAllBtn = document.getElementById('select-all-btn');
+        const deselectAllBtn = document.getElementById('deselect-all-btn');
+        const speciesSearch = document.getElementById('species-search');
+        const toggleViewBtn = document.getElementById('toggle-view-btn');
+
+        // App state
+        let currentDeck = [];
+        let currentIndex = 0;
+        let selectedSpecies = new Set();
+        let currentRecording = null;
+
+        // Initialize the app
+        function initApp() {
+            createSpeciesCheckboxes();
+            initSelectedSpecies();
+            initDeck();
+            setupEventListeners();
+        }
+
+        // Create species selection checkboxes grouped by genus
+        function createSpeciesCheckboxes() {
+            // Group birds by genus
+            const groups = {};
+            birdData.forEach(bird => {
+                if (!groups[bird.group]) {
+                    groups[bird.group] = [];
+                }
+                groups[bird.group].push(bird);
+            });
+
+            // Create checkboxes for each genus group
+            for (const [genus, birds] of Object.entries(groups)) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'species-group';
+                groupDiv.dataset.group = genus;
+                
+                const groupHeader = document.createElement('div');
+                groupHeader.className = 'species-group-header';
+                groupHeader.innerHTML = `
+                    <h3>${genus}</h3>
+                    <div class="group-controls">
+                        <button class="group-btn select-group-btn" title="Select all in ${genus}">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="group-btn deselect-group-btn" title="Deselect all in ${genus}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button class="group-btn toggle-group-btn" title="Collapse/Expand">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                `;
+                
+                const checkboxesDiv = document.createElement('div');
+                checkboxesDiv.className = 'species-checkboxes';
+                
+                birds.forEach(bird => {
+                    const checkboxDiv = document.createElement('div');
+                    checkboxDiv.className = 'species-checkbox';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `species-${bird.name.replace(/\s+/g, '-')}`;
+                    checkbox.value = bird.name;
+                    checkbox.checked = true;
+                    checkbox.dataset.group = bird.group;
+                    checkbox.dataset.name = bird.name.toLowerCase();
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `species-${bird.name.replace(/\s+/g, '-')}`;
+                    label.textContent = bird.name;
+                    
+                    checkboxDiv.appendChild(checkbox);
+                    checkboxDiv.appendChild(label);
+                    checkboxesDiv.appendChild(checkboxDiv);
+                });
+                
+                groupDiv.appendChild(groupHeader);
+                groupDiv.appendChild(checkboxesDiv);
+                speciesContainer.appendChild(groupDiv);
+            }
+
+            // Add event listeners for group controls
+            document.querySelectorAll('.toggle-group-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const groupDiv = btn.closest('.species-group');
+                    groupDiv.classList.toggle('collapsed');
+                    
+                    const icon = btn.querySelector('i');
+                    if (groupDiv.classList.contains('collapsed')) {
+                        icon.className = 'fas fa-chevron-right';
+                    } else {
+                        icon.className = 'fas fa-chevron-down';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.select-group-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const groupDiv = btn.closest('.species-group');
+                    const checkboxes = groupDiv.querySelectorAll('input[type="checkbox"]');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = true;
+                        selectedSpecies.add(checkbox.value);
+                    });
+                    initDeck();
+                });
+            });
+
+            document.querySelectorAll('.deselect-group-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const groupDiv = btn.closest('.species-group');
+                    const checkboxes = groupDiv.querySelectorAll('input[type="checkbox"]');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = false;
+                        selectedSpecies.delete(checkbox.value);
+                    });
+                    initDeck();
+                });
+            });
+        }
+
+        // Initialize selected species from checkboxes
+        function initSelectedSpecies() {
+            selectedSpecies = new Set();
+            document.querySelectorAll('#species-container input[type="checkbox"]:checked').forEach(checkbox => {
+                selectedSpecies.add(checkbox.value);
+            });
+        }
+
+        // Initialize the deck with selected species
+        function initDeck() {
+            currentDeck = shuffleArray(
+                birdData.filter(bird => 
+                    selectedSpecies.has(bird.name) && 
+                    bird.recordings.length > 0
+                )
+            );
+            currentIndex = 0;
+            updateProgress();
+            showCurrentCard();
+        }
+
+        // Shuffle function to randomize array
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Show the current card
+        function showCurrentCard() {
+            recordingInfoElement.textContent = '';
+            
+            if (currentDeck.length === 0) {
+                audioElement.style.display = 'none';
+                answerElement.textContent = 'No cards in deck. Please select some species.';
+                answerElement.style.display = 'block';
+                revealBtn.disabled = true;
+                return;
+            }
+            
+            audioElement.style.display = 'block';
+            const currentBird = currentDeck[currentIndex];
+            const randomRecording = currentBird.recordings[Math.floor(Math.random() * currentBird.recordings.length)];
+            currentRecording = randomRecording;
+            
+            audioElement.src = `https://xeno-canto.org/${randomRecording.id}/download`;
+            answerElement.textContent = '';
+            answerElement.className = 'answer';
+            revealBtn.disabled = false;
+            
+            // Update button states
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === currentDeck.length - 1;
+            
+            updateProgress();
+        }
+
+        // Update progress indicator
+        function updateProgress() {
+            currentCardSpan.textContent = currentDeck.length > 0 ? currentIndex + 1 : 0;
+            totalCardsSpan.textContent = currentDeck.length;
+            
+            if (currentDeck.length > 0) {
+                const progressPercent = ((currentIndex + 1) / currentDeck.length) * 100;
+                progressFill.style.width = `${progressPercent}%`;
+            } else {
+                progressFill.style.width = '0%';
+            }
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Navigation buttons
+            revealBtn.addEventListener('click', () => {
+                if (currentDeck.length === 0) return;
+                const currentBird = currentDeck[currentIndex];
+                answerElement.textContent = currentBird.name;
+                answerElement.classList.add('revealed');
+                revealBtn.disabled = true;
+                
+                // Show recording information with link and recordist
+                recordingInfoElement.innerHTML = `
+                    <strong>Recording:</strong> 
+                    <a href="https://xeno-canto.org/${currentRecording.id}" target="_blank">
+                        XC${currentRecording.id}
+                    </a> 
+                    / Recordist: ${currentRecording.recordist}
+                `;
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    showCurrentCard();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < currentDeck.length - 1) {
+                    currentIndex++;
+                    showCurrentCard();
+                }
+            });
+
+            // Deck controls
+            shuffleHeaderBtn.addEventListener('click', () => {
+                initDeck();
+            });
+
+            // Checkbox changes
+            speciesContainer.addEventListener('change', (e) => {
+                if (e.target.type === 'checkbox') {
+                    if (e.target.checked) {
+                        selectedSpecies.add(e.target.value);
+                    } else {
+                        selectedSpecies.delete(e.target.value);
+                    }
+                    initDeck();
+                }
+            });
+
+            // Select all/deselect all
+            selectAllBtn.addEventListener('click', () => {
+                document.querySelectorAll('#species-container input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.checked = true;
+                    selectedSpecies.add(checkbox.value);
+                });
+                initDeck();
+            });
+
+            deselectAllBtn.addEventListener('click', () => {
+                document.querySelectorAll('#species-container input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.checked = false;
+                    selectedSpecies.delete(checkbox.value);
+                });
+                initDeck();
+            });
+
+            // Species search
+            speciesSearch.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                document.querySelectorAll('.species-group').forEach(group => {
+                    let hasVisibleItems = false;
+                    group.querySelectorAll('.species-checkbox').forEach(checkboxDiv => {
+                        const checkbox = checkboxDiv.querySelector('input');
+                        const label = checkboxDiv.querySelector('label');
+                        
+                        if (label.textContent.toLowerCase().includes(searchTerm) || 
+                            checkbox.dataset.name.includes(searchTerm)) {
+                            checkboxDiv.style.display = 'flex';
+                            hasVisibleItems = true;
+                        } else {
+                            checkboxDiv.style.display = 'none';
+                        }
+                    });
+                    
+                    // Show/hide group based on whether it has visible items
+                    group.style.display = hasVisibleItems ? 'block' : 'none';
+                });
+            });
+
+            // Toggle view button
+            toggleViewBtn.addEventListener('click', () => {
+                speciesContainer.classList.toggle('minimized');
+            });
+        }
+
+        // Initialize the app
+        initApp();
+    </script>
+</body>
+</html>
